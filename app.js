@@ -148,7 +148,7 @@ function startData() {
     rebuild(); done();
   }, fail('readings')));
   S.unsubs.push(onSnapshot(doc(db, 'config', 'map'), d => { S.mapCfg = d.exists() ? d.data() : null; applyOverlay(); calStatus(); }, () => {}));
-  S.unsubs.push(onSnapshot(collection(db, 'imports'), q => { S.imports = q.docs.map(d => ({ id: d.id, ...d.data() })); rebuild(); done(); }, fail('imports')));
+  S.unsubs.push(onSnapshot(collection(db, 'imports'), q => { S.imports = q.docs.map(d => ({ id: d.id, ...d.data(), rows: rowsOf(d.data().rows) })); rebuild(); done(); }, fail('imports')));
   if (isAdmin()) S.unsubs.push(onSnapshot(collection(db, 'users'), q => { S.users = q.docs.map(d => ({ id: d.id, ...d.data() })); renderUsers(); }, () => {}));
   if (first) { resetForm(); lockForm(); route(); }
 }
@@ -414,6 +414,9 @@ function applyOverlay() {
 $('#mOpacity').oninput = () => { if (overlay) overlay.setOpacity(+$('#mOpacity').value / 100); lsSet('ir_op', $('#mOpacity').value); };
 if (lsGet('ir_op')) $('#mOpacity').value = lsGet('ir_op');
 
+// The database can't store lists inside lists, so imported rows are saved as text and unpacked here.
+function rowsOf(v) { try { return typeof v === 'string' ? JSON.parse(v) : v || []; } catch (e) { return []; } }
+
 /* ---------- lining up the Imire map ---------- */
 let cal = null;
 function calStatus() {
@@ -560,7 +563,7 @@ $('#aGo').onclick = async () => {
       const rows = rs.map(r => [r.site, r.date, r.time, r.mm, r.notes.map(n => n === 'Other' && r.other ? 'Other: ' + r.other : n).join('|'), 0, r.observer]);
       const batchId = 'archive-' + y + '-' + Date.now().toString(36), at = new Date().toISOString();
       for (let i = 0, part = 1; i < rows.length; i += 1500, part++)
-        await setDoc(doc(collection(db, 'imports')), { batch: batchId, label: 'Archived readings ' + sLabel(+y), kind: 'archive', createdAt: at, by: S.user.uid, part, rows: rows.slice(i, i + 1500) });
+        await setDoc(doc(collection(db, 'imports')), { batch: batchId, label: 'Archived readings ' + sLabel(+y), kind: 'archive', createdAt: at, by: S.user.uid, part, rows: JSON.stringify(rows.slice(i, i + 1500)) });
       for (let i = 0; i < rs.length; i += 450) { const b = writeBatch(db); rs.slice(i, i + 450).forEach(r => b.delete(doc(db, 'readings', r.id))); await b.commit(); }
     }
     toast('Older seasons archived');
@@ -650,7 +653,7 @@ async function doImport() {
     const batch = 'import-' + Date.now().toString(36), size = 1500, parts = Math.ceil(rows.length / size), at = new Date().toISOString();
     for (let i = 0; i < parts; i++) {
       btn.textContent = `Saving part ${i + 1} of ${parts}…`;
-      await setDoc(doc(collection(db, 'imports')), { batch, label: P.name, kind: 'import', createdAt: at, by: S.user.uid, part: i + 1, parts, rows: rows.slice(i * size, (i + 1) * size) });
+      await setDoc(doc(collection(db, 'imports')), { batch, label: P.name, kind: 'import', createdAt: at, by: S.user.uid, part: i + 1, parts, rows: JSON.stringify(rows.slice(i * size, (i + 1) * size)) });
     }
     S.pending = null; $('#iPrev').innerHTML = `<p class="note">Imported ${rows.length} records from ${esc(P.name)}.</p>`; $('#iFile').value = ''; toast('Import complete');
   } catch (x) { btn.disabled = false; btn.textContent = 'Try again'; $('#iPrev').insertAdjacentHTML('beforeend', `<p class="err">Import failed (${esc(x.code || x)}).</p>`); }

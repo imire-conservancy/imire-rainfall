@@ -1,6 +1,6 @@
 // Imire Rainfall — lets the app open without signal.
 // When you upload a new version of any file, change this number (e.g. v2 → v3) so phones pick up the update.
-const VERSION = 'imire-rainfall-v2';
+const VERSION = 'imire-rainfall-v3';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './logic.js', './config.js', './manifest.webmanifest',
   './icon-192.png', './icon-512.png'];
 const CACHE_HOSTS = ['cdnjs.cloudflare.com', 'www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
