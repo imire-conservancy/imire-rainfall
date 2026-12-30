@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f4f9e">
+<meta name="description" content="Record and view rainfall across Imire Conservancy, Hwedza">
+<title>Imire Rainfall</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="hrow">
+    <div class="brand">Imire Rainfall<small>Imire Conservancy, Hwedza</small></div>
+    <span class="pill" id="sync" hidden></span>
+    <div class="seasonpick" id="seasonWrap" hidden><span>Season</span><select id="season" aria-label="Season"></select></div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Sections" hidden>
+    <a href="#record" data-v="record">Record</a>
+    <a href="#readings" data-v="readings">Readings</a>
+    <a href="#charts" data-v="charts">Charts</a>
+    <a href="#map" data-v="map">Map</a>
+    <a href="#data" data-v="data">Data</a>
+  </nav>
+</header>
+<main>
+<div class="banner" id="banner"></div>
+
+<!-- sign in -->
+<section class="view" id="v-auth">
+  <div class="card narrow">
+    <h2>Sign in</h2>
+    <p class="note">Use your Google account, or an email address and password.</p>
+    <button class="pri wide" id="gIn">Continue with Google</button>
+    <div class="or"><span>or</span></div>
+    <form id="eForm" novalidate>
+      <div id="eNameWrap" hidden><label for="eName">Your name</label><input id="eName" autocomplete="name" maxlength="60"></div>
+      <label for="eMail">Email</label><input id="eMail" type="email" autocomplete="email">
+      <label for="ePass">Password</label><input id="ePass" type="password" autocomplete="current-password" minlength="6">
+      <p class="err" id="eErr" role="alert"></p>
+      <button class="pri wide" id="eGo" type="submit">Sign in</button>
+    </form>
+    <div class="row" style="justify-content:space-between;margin-top:6px">
+      <button class="link" id="eToggle">New here? Create an account</button>
+      <button class="link" id="eReset">Forgot password</button>
+    </div>
+  </div>
+</section>
+
+<!-- waiting for approval -->
+<section class="view" id="v-pending">
+  <div class="card narrow">
+    <h2>Waiting for approval</h2>
+    <p>Thanks, <b id="pName"></b>. The app administrator needs to approve your account before you can see or record rainfall. This page will open by itself once you’re approved.</p>
+    <p class="note" id="pVerify"></p>
+    <button id="pOut">Sign out</button>
+  </div>
+</section>
+
+<section class="view" id="v-record">
+  <h2 id="formTitle">Record rainfall</h2>
+  <form class="card" id="form" novalidate>
+    <div class="gps" id="gps">Finding your location…</div>
+    <label for="fSite">Gauge site</label>
+    <select id="fSite"></select>
+    <div class="sitecoords" id="fSiteInfo"></div>
+    <div class="addsite" id="addSite" hidden>
+      <h3>Add a new site</h3>
+      <label for="nsName">Site nickname</label>
+      <input id="nsName" maxlength="60" placeholder="e.g. Main House, Numwa, Dam 2">
+      <label for="nsGps">GPS co-ordinates (latitude, longitude)</label>
+      <input id="nsGps" inputmode="decimal" placeholder="-18.4500, 31.2400">
+      <div class="row" style="margin-top:8px">
+        <button type="button" id="nsLoc">Use my location</button>
+        <button type="button" class="pri" id="nsSave">Add site</button>
+        <button type="button" class="link" id="nsCancel">Cancel</button>
+      </div>
+      <p class="note" id="nsMsg">Stand next to the gauge and tap “Use my location”.</p>
+    </div>
+    <div class="two">
+      <div><label for="fDate">Date</label><input type="date" id="fDate"></div>
+      <div><label for="fTime">Time</label><input type="time" id="fTime"></div>
+    </div>
+    <label for="fBy">Recorded by</label>
+    <input id="fBy" maxlength="60" autocomplete="name">
+    <div class="gaugebox">
+      <div class="mm">
+        <label for="fMm">Millimetres <span class="unit">(mm)</span></label>
+        <input id="fMm" type="number" inputmode="decimal" step="0.1" min="0" max="500" placeholder="0.0">
+        <label>Special notes</label>
+        <div class="chips" id="chips">
+          <button type="button" class="chip" data-n="Hail" aria-pressed="false">Hail</button>
+          <button type="button" class="chip" data-n="High wind" aria-pressed="false">High wind</button>
+          <button type="button" class="chip" data-n="Lightning" aria-pressed="false">Lightning</button>
+          <button type="button" class="chip" data-n="Other" aria-pressed="false">Other</button>
+        </div>
+      </div>
+      <svg viewBox="0 0 96 270" role="img" aria-label="Rain gauge level" id="gauge">
+        <path d="M14 8h68l-20 26H34z" fill="var(--rainbg)" stroke="var(--mute)" stroke-width="1.5"/>
+        <rect x="34" y="34" width="28" height="222" rx="4" fill="var(--rainbg)" stroke="var(--mute)" stroke-width="1.5"/>
+        <rect id="gaugeFill" x="35.5" y="255" width="25" height="0" rx="3" fill="var(--rain)"/>
+        <g id="gaugeTicks" font-size="10" fill="var(--mute)" font-family="Barlow"></g>
+        <rect x="37" y="38" width="4" height="214" rx="2" fill="#ffffff55"/>
+      </svg>
+    </div>
+    <div id="otherWrap" hidden><label for="fOther">Describe “other”</label><input id="fOther" maxlength="200" placeholder="e.g. flooding on the Numwa road"></div>
+    <p class="err" id="fErr" role="alert"></p>
+    <div class="row">
+      <button class="pri" id="fSave" type="submit">Save reading</button>
+      <button type="button" id="fCancel" hidden>Cancel edit</button>
+      <button type="button" class="warn" id="fDel" hidden>Delete</button>
+    </div>
+  </form>
+  <div class="card"><h3 id="recentTitle">Latest readings</h3><div class="list" id="recent"></div></div>
+</section>
+
+<section class="view" id="v-readings">
+  <h2>Readings</h2>
+  <div class="two" style="margin-bottom:12px">
+    <div><label for="rSite">Site</label><select id="rSite"></select></div>
+    <div><label for="rNote">Notes</label><select id="rNote"><option value="">Any</option><option>Hail</option><option>High wind</option><option>Lightning</option><option>Other</option></select></div>
+  </div>
+  <div class="stat" id="rStats"></div>
+  <div id="rList"></div>
+  <div class="row" style="justify-content:center;margin-top:12px"><button id="rMore" hidden>Show more</button></div>
+</section>
+
+<section class="view" id="v-charts">
+  <h2 id="cTitle">Monthly rainfall</h2>
+  <div style="margin-bottom:12px"><label for="cSite">Site</label><select id="cSite"></select></div>
+  <div class="card">
+    <div class="fig" id="cFig"><svg id="cSvg" aria-label="Monthly rainfall chart"></svg></div>
+    <div class="legend"><span><i></i><span id="lgThis">This season</span></span><span><i class="prev"></i><span id="lgPrev">Previous season</span></span></div>
+  </div>
+  <div class="card"><h3 id="cSitesT">Season total by site</h3><div class="bars" id="cSites"></div></div>
+  <div class="card"><h3 id="cHistT">Season totals over the years</h3><div class="bars" id="cHist"></div></div>
+</section>
+
+<section class="view" id="v-map">
+  <h2 id="mTitle">Rainfall across the conservancy</h2>
+  <div class="card flush"><div id="lmap"></div>
+    <label class="opac" id="mOpWrap" hidden>Satellite <input type="range" id="mOpacity" min="0" max="100" value="85" aria-label="How solid the Imire map is"> Imire map</label></div>
+  <p class="note" id="mNote"></p>
+  <div class="card admin-only" id="calCard">
+    <h3>Line up the Imire map</h3>
+    <p class="note" id="calStatus"></p>
+    <div class="row"><button id="calStart">Line up the map</button></div>
+    <div id="calBox" hidden>
+      <ol class="note" style="padding-left:20px">
+        <li>Choose a place you know: where you’re standing now, or a gauge site that already has co-ordinates.</li>
+        <li>Zoom in on the Imire map below and tap exactly where that place is.</li>
+        <li>Tap <b>Add this point</b>. Add at least two places far apart — three or four near the corners of the conservancy is best.</li>
+      </ol>
+      <label for="calRef">Place</label><select id="calRef"></select>
+      <input id="calTyped" inputmode="decimal" placeholder="-18.4645, 31.5174" hidden style="margin-top:8px">
+      <p class="note" id="calRefInfo"></p>
+      <div id="calMap"></div>
+      <div class="row" style="margin-top:10px"><button class="pri" id="calAdd" disabled>Add this point</button></div>
+      <div id="calPts" class="sitelist"></div>
+      <p class="note" id="calFit"></p>
+      <div class="row"><button class="pri" id="calSave" disabled>Save alignment</button><button class="link" id="calClose">Close</button><button class="warn" id="calClear">Remove alignment</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-data">
+  <h2>Data and settings</h2>
+  <div class="card">
+    <h3>Export to Excel</h3>
+    <p class="note">One workbook with three sheets: every reading, monthly totals per site (September to August), and season totals per site. It opens in Excel and Google Sheets.</p>
+    <label for="xScope">Which records</label>
+    <select id="xScope"><option value="season">Selected season only</option><option value="all">All seasons</option></select>
+    <p class="err" id="xErr"></p>
+    <div class="row"><button class="pri" id="xGo">Download Excel workbook</button></div>
+  </div>
+  <div class="card admin-only">
+    <h3>Import historical records</h3>
+    <p class="note">Upload an Excel or CSV file in any of these layouts:</p>
+    <ul class="note" style="margin-top:0">
+      <li>Daily readings: columns <b>Site</b>, <b>Date</b>, <b>mm</b> (optional <b>Time</b>, <b>Notes</b>)</li>
+      <li>One column per site: a <b>Date</b> column, then a column of mm for each site</li>
+      <li>Monthly totals: <b>Site</b>, <b>Month</b>, <b>Year</b> (or <b>Season</b>, e.g. 2015/16), <b>mm</b></li>
+    </ul>
+    <p class="note">Dates are read day first (24/11/2026). Blank cells are skipped, and rows that match a record already in the app are not imported twice.</p>
+    <div class="row"><button id="iTpl">Download a template</button></div>
+    <label for="iFile">Choose file</label><input type="file" id="iFile" accept=".xlsx,.xls,.csv">
+    <div id="iPrev"></div>
+    <h3 style="margin-top:18px">Previous imports and archives</h3>
+    <div id="iHist" class="sitelist"></div>
+  </div>
+  <div class="card">
+    <h3>Gauge sites</h3>
+    <div id="sList" class="sitelist"></div>
+    <div class="addsite" id="sEdit" hidden>
+      <label for="seName">Site nickname</label><input id="seName" maxlength="60">
+      <label for="seGps">GPS co-ordinates (latitude, longitude)</label><input id="seGps" inputmode="decimal">
+      <div class="row" style="margin-top:8px"><button id="seLoc">Use my location</button></div>
+      <p class="err" id="seErr"></p>
+      <div class="row"><button class="pri" id="seSave">Save site</button><button class="link" id="seCancel">Cancel</button><button class="warn admin-only" id="seDel">Delete site</button></div>
+    </div>
+  </div>
+  <div class="card admin-only">
+    <h3>People</h3>
+    <p class="note">Approve new people and choose what they can do. <b>Viewer</b>: look only. <b>Recorder</b>: record readings and add sites. <b>Admin</b>: everything, including imports and approving people.</p>
+    <div id="uList" class="sitelist"></div>
+  </div>
+  <div class="card admin-only">
+    <h3>Keep the app fast</h3>
+    <p class="note">Each reading is a separate record. Once a few seasons have built up, archive the older ones: their readings are packed into a few large records, so the app loads faster and stays within the free Firebase limits. Archived readings still appear everywhere and in exports, but can no longer be edited one by one.</p>
+    <p id="aInfo" class="note"></p>
+    <div class="row"><button id="aGo">Archive older seasons</button></div>
+  </div>
+  <div class="card">
+    <h3>Your account</h3>
+    <p class="note" id="meInfo"></p>
+    <div class="row"><button id="outBtn">Sign out</button></div>
+  </div>
+</section>
+</main>
+<div id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+<script type="module" src="app.js"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))</script>
+</body>
+</html>
