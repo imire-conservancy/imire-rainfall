@@ -1,8 +1,8 @@
-/* Imire Rainfall — rain blue on white / night slate, msasa red for hail and warnings */
+/* Imire Rainfall — Imire brand: cream, charcoal, dark green, rust; rainfall figures stay blue */
 :root{color-scheme:light dark;
---bg:#f4f7fa;--card:#ffffff;--ink:#14202b;--mute:#5a6a79;--line:#dbe3ea;--rain:#1663c7;--rainbg:#e3eefc;
---deep:#0f4f9e;--soil:#b23f17;--soilbg:#fbe9e1}
-@media(prefers-color-scheme:dark){:root{--bg:#0c141c;--card:#141f2a;--ink:#e4ebf2;--mute:#94a5b6;--line:#25333f;--rain:#5ea1ff;--rainbg:#16304d;--soil:#f08a5d;--soilbg:#3a2017}}
+--bg:#fbf8f1;--card:#ffffff;--ink:#31312e;--mute:#66664f;--line:#e2ddce;--rain:#1663c7;--rainbg:#e3eefc;
+--deep:#394132;--btn:#394132;--link:#394132;--tint:#f2eee3;--soil:#9d5525;--soilbg:#f8eadf}
+@media(prefers-color-scheme:dark){:root{--bg:#1b1c19;--card:#272824;--ink:#f2eee3;--mute:#b3b19f;--line:#3d3f37;--rain:#6fb0ff;--rainbg:#1c3550;--btn:#6b6b53;--link:#c3c391;--tint:#32342d;--soil:#e79a66;--soilbg:#3d2819}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -15,7 +15,7 @@ header.top{background:var(--deep);color:#fff;padding:14px max(4vw,16px) 0;paddin
 .pill.off{background:#f08a5d}
 .seasonpick{display:flex;align-items:center;gap:6px;font-size:14px}
 .seasonpick select{background:#ffffff1f;color:#fff;border:1px solid #ffffff55;border-radius:8px;padding:6px 8px;font:600 16px Barlow;min-height:40px;width:auto}
-.seasonpick option{color:#14202b}
+.seasonpick option{color:#31312e}
 nav.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:980px;margin:0 auto}
 nav.tabs a{color:#ffffffc8;text-decoration:none;text-align:center;padding:10px 2px 12px;font-weight:600;font-size:15px;border-bottom:3px solid transparent;min-height:44px}
 nav.tabs a[aria-current=page]{color:#fff;border-color:#fff}
@@ -32,27 +32,27 @@ h3{font-size:18px;margin:0 0 10px}
 .banner:empty{display:none}
 label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}
 input,select,textarea{width:100%;font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--rain);outline-offset:1px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--link);outline-offset:1px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 button{font:600 16px Barlow,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer}
-button.pri{background:var(--rain);color:#fff;border-color:transparent}
+button.pri{background:var(--btn);color:#fff;border-color:transparent}
 button.warn{color:var(--soil);border-color:var(--soil)}
-button.link{border:0;background:none;color:var(--rain);padding:6px 4px;min-height:36px}
+button.link{border:0;background:none;color:var(--link);text-decoration:underline;text-underline-offset:3px;padding:6px 4px;min-height:36px}
 button.wide{width:100%}
 button:disabled{opacity:.5;cursor:default}
 .or{display:flex;align-items:center;gap:10px;color:var(--mute);margin:14px 0 2px;font-size:14px}
 .or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.gps{font-size:14px;color:var(--mute);background:var(--rainbg);border-radius:8px;padding:6px 10px}
+.gps{font-size:14px;color:var(--mute);background:var(--tint);border-radius:8px;padding:6px 10px}
 .gaugebox{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:14px;align-items:end}
 .mm input{font:700 44px/1 "Barlow Semi Condensed",sans-serif;padding:8px 12px;height:72px}
 .mm .unit{font-weight:600;color:var(--mute)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .chip{border-radius:999px;padding:8px 14px;min-height:40px}
 .chip[aria-pressed=true]{background:var(--soilbg);border-color:var(--soil);color:var(--soil)}
-.addsite{background:var(--rainbg);border-radius:12px;padding:12px;margin-top:10px}
+.addsite{background:var(--tint);border-radius:12px;padding:12px;margin-top:10px}
 .sitecoords{font-size:14px;color:var(--mute);margin-top:4px}
-.sitecoords a{color:var(--rain)}
+.sitecoords a{color:var(--link)}
 .list{display:flex;flex-direction:column;gap:8px}
 .mhead{display:flex;justify-content:space-between;align-items:baseline;margin:16px 2px 4px;font-weight:700}
 .mhead .num{color:var(--rain);font-size:18px}
@@ -87,14 +87,15 @@ button:disabled{opacity:.5;cursor:default}
 .sitelist .srow:last-child{border:0}
 .srow .c{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
 .srow select{width:auto;min-width:8em}
-.pv{background:var(--rainbg);border-radius:10px;padding:12px;margin-top:12px;font-size:15px}
+.pv{background:var(--tint);border-radius:10px;padding:12px;margin-top:12px;font-size:15px}
 .pv ul{margin:6px 0;padding-left:20px}
 .err{color:var(--soil)}
 .err:empty{display:none}
 body:not(.is-admin) .admin-only{display:none!important}
-#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,160%);background:#14202b;color:#fff;border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 24px);transition:transform .25s;z-index:1000}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,160%);background:#31312e;color:#fff;border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 24px);transition:transform .25s;z-index:1000}
 #toast.on{transform:translate(-50%,0)}
-#toast button{background:none;color:#8fc0ff;border:0;min-height:36px;padding:4px 8px}
+#toast button{background:none;color:#d9d6a6;border:0;min-height:36px;padding:4px 8px}
 #gaugeFill{transition:y .35s,height .35s}
 @media(prefers-reduced-motion:reduce){#gaugeFill,#toast{transition:none}}
 @media(max-width:600px){h2{font-size:24px}nav.tabs a{font-size:14px}.bar{grid-template-columns:minmax(0,6.5em) minmax(0,1fr) 4.2em;font-size:14px}.gaugebox{grid-template-columns:minmax(0,1fr) 78px}}
+#form>.row{margin-top:14px}
